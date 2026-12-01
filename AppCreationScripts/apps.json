@@ -35,7 +35,12 @@
           "replaceTokens": {
             "appId": "Enter_the_Application_Id_here",
             "tenantId": "common",
-            "authorityEndpointHost": "https://login.microsoftonline.com/",
+            "authorityEndpointHost": "https://login.microsoftonline.com/"
+          }
+        },
+        {
+          "settingFile": "/AppModelv2-WebApp-OpenIDConnect-DotNet/Web.config",
+          "replaceTokens": {
             "clientSecret": "Enter_the_Client_Secret_Here"
           }
         }

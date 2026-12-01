@@ -121,9 +121,19 @@ Open the project in your IDE (like Visual Studio or Visual Studio Code) to confi
 
 > In the steps below, "ClientID" is the same as "Application ID" or "AppId".
 
-1. Open the `AppModelv2-WebApp-OpenIDConnect-DotNet\Web.config` file.
-1. Find the key `ClientId` and replace the existing value with the application ID (clientId) of the `Quickstart-AspNetWebApp` application copied from the Azure portal.
-1. Find the key `Tenant` and replace the existing value with your Azure AD tenant ID.
+1. Open the `AppModelv2-WebApp-OpenIDConnect-DotNet\appsettings.json` file.
+1. Under `AzureAd`, set `ClientId` to your application ID and `TenantId` to your tenant ID, including when using the registration scripts.
+1. Create a client secret under **Certificates & secrets**. Set its **Value** in `AppModelv2-WebApp-OpenIDConnect-DotNet\Web.config` as `ida:ClientSecret`, XML-escaping special characters such as `&` as `&amp;`. Provision it securely; do not commit real credentials.
+
+The pinned SDK (2.12.2) reads this IIS-protected setting without startup changes, but does not load environment variables. Remove `ClientSecret` from root JSON, which would override it.
+
+### Protect configuration files when deploying or upgrading
+
+`Web.config` blocks HTTP access to the exact filename `appsettings.json` through IIS request filtering, preserving filesystem reads, unrelated JSON, and existing IIS protections. Differently named variants and backups need separate protection; keep credentials out of them.
+
+1. Deploy the updated `Web.config` and verify the published, deployed, and effective IIS rule. Request Filtering must be installed and allow application-level configuration; updating packages alone does not deploy the rule.
+1. Remove old secrets from source/deployed JSON, stale publish output, variants, and backups. Replace potentially exposed credentials, verify the replacement works, then revoke the old credentials.
+1. Request the application's `/appsettings.json` anonymously and confirm HTTP **404.8** in IIS logs, not merely a generic 404 or sign-in redirect. Separately verify startup, sign-in, and **See Your Claims**, including Microsoft Graph.
 
 ## Running the sample
 
